@@ -105,6 +105,7 @@ Also check:
 
 - Defaults beat settings; never ask what can be inferred.
 - Labels are in the user's language, not system terms (table names, field names, code concepts).
+- **The layout and the flow explain; extra text does not.** Every secondary label, subtitle, caption, helper line and description must carry something the user needs to decide or act (a price, a limit, what will be sent or deleted, how to fix an error). Text that explains how the screen works, restates a button or heading, or announces what the product does is a finding: say which order, grouping, default, control label or step would make it unnecessary, and remove it.
 - Errors are prevented up front, not reported afterwards; when an error must be shown, it tells the user how to fix it.
 - The project's own UI rules (read in §0) are respected.
 - When unsure whether a feature should be added, the default is not to add it.
