@@ -64,7 +64,7 @@ A "not stated" the user would actually meet is a finding; group the ones with on
 
   `| Where | Planned text | What a first-time user would take it to mean | Better |`
 
-  Check: the user's words, not the system's; a button says what happens when it is pressed; an error says how to fix it; the same thing has the same name on every screen; no sentence that undercuts the product ("this may not work").
+  Check: the user's words, not the system's; a button says what happens when it is pressed; an error says how to fix it; the same thing has the same name on every screen; no sentence that undercuts the product ("this may not work"); no secondary label or description that the layout or the flow could make unnecessary (§5) — for each, "Better" says what the screen does instead, or "remove".
 - **Cost**: anything that spends the user's money or credits shows the amount before the action, and says what is charged when it fails.
 - **No way back**: delete, send, publish, pay. The plan states the confirmation or the undo, and its exact text.
 

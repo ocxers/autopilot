@@ -99,6 +99,7 @@ Judge each screen of the journey by looking at it (and its screenshot), not by r
 - No placeholder text, no raw keys or IDs, no untranslated strings, no broken images.
 - Copy says something specific. "Welcome to …", "Get started", "Unlock the power of …" and a paragraph that only greets are filler: quote them.
 - A screen that needs a paragraph of instructions is a flow finding, not a copy finding: fix what the instructions make up for.
+- Count the secondary text on each screen (subtitles, captions, helper lines, descriptions under controls). Each one that fails the §5 rule (it carries nothing the user needs to decide or act) is listed in one finding per screen, with what the layout or flow should do instead. A screen that reads like a manual is at least P2.
 - The template look is a P3 unless it hides the main action: every section centred, three identical cards in a row, an icon in a coloured circle on everything, purple-to-blue gradients, emoji used as bullets.
 
 ## Step 7. Goodwill along the journey
