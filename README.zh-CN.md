@@ -9,7 +9,7 @@
 - **`/make-review-prompt [requirements|code] [target]`** —— 生成一份**自包含的对抗性 Review Prompt**,可直接交给一个全新的 agent 或人类评审,用来「攻击」一份需求 / spec 文档(写码之前)或一次代码改动(合并之前)。生成的 prompt 预设「被审对象有错,直到被证明无错」,要求 `file:line` 证据、禁止夸赞、并以明确的裁决收尾。与 `/autopilot` 天然配套:跑之前先攻击 spec,跑完之后再攻击 diff。
 - **`/autopilot-auto <任务> [--session <id>] [--max-rounds N] [--timeout H]`** —— 把 `/autopilot` 的编码能力与 OpenAI Codex（CLI 或 Cursor 插件）驱动的**自动化对抗性 Review 循环**结合起来。你打开两个会话——Claude Code 负责写码，Codex 负责审查——在两边输入相同的 session ID，然后就可以离开。Claude Code 与 Codex 通过一份共享的 channel 文件（`.autopilot/reviews/<session-id>/channel.md`）通信，每分钟轮询一次状态变化。循环会在 Codex 通过、达到最大轮数（默认 10）、或超时（默认 5 小时）时终止。详见下方 [如何使用 `/autopilot-auto`](#如何使用-autopilot-auto)。
 - **`/demo-video [mode=clip|walkthrough] [lang=en|zh] [voice=…] [music=…] …`** —— 用脚本化的 Playwright 给 Web 应用录制真实的演示视频:**clip**(15–30 秒,证明某个工单或 PR 的一个修复 / 功能;修 bug 时额外录一段修复前的对照)或 **walkthrough**(几分钟,分章节,长等待自动快进,带字幕,可选英文配音和背景音乐)。录制前先彩排,结尾必须停在应用真实的结果上,画面里不出现任何密钥;交付前必须由一个独立的评审 subagent 审过。详见下方 [如何使用 `/demo-video`](#如何使用-demo-video)。
-- **`/flow-check [功能 | all] [flow|ux|recheck] [out=<目录>]`** —— 以「流程极简主义」产品专家的身份,在真实浏览器里检查流程和体验:从用户最可能的起点出发,只按页面上看得到的东西操作,数步数、页面、决定和长等待,并对每一步追问「能删吗、能合并吗、能自动吗、能推迟吗」。每个问题按 P0–P3 分级,给出具体改法和一句能在浏览器里验证的「怎么算改好」。完整报告和截图存到被检查仓库里的 `flow-check-<日期>-<主题>/` 文件夹,对话里只给短摘要。它不改代码。详见下方 [如何使用 `/flow-check`](#如何使用-flow-check)。
+- **`/flow-check [功能 | 方案文件 | all] [design|build|release] [flow|ux|ui] [recheck] [out=<目录>]`** —— 以「流程极简主义」产品专家的身份,从用户的角度分三个阶段检查:**design** 在写代码之前审方案、文案和各种状态;**build** 在真实浏览器里走做好的功能;**release** 走完所有核心旅程,再加一组过/不过的门槛(控制台报错、失败请求、四种宽度的版面、无障碍、速度、各语言、异常场景),给出能不能发的结论。在浏览器里从用户最可能的起点出发,只按页面上看得到的东西操作,数步数、页面、决定和长等待,并对每一步追问「能删吗、能合并吗、能自动吗、能推迟吗」。每个问题按 P0–P3 分级,给出具体改法和一句能在浏览器里验证的「怎么算改好」。完整报告和截图存到被检查仓库里的 `flow-check-<日期>-<主题>/` 文件夹,对话里只给短摘要。它不改代码。详见下方 [如何使用 `/flow-check`](#如何使用-flow-check)。
 
 > 这些命令的风格强硬、刻意严格。它们假设你的仓库是 JS/TS 全栈项目,且具备真实的 测试 / 构建 / 浏览器 验证能力。
 
@@ -32,7 +32,7 @@
 /autopilot:make-review-prompt
 /autopilot:autopilot-auto <任务> [--session <id>] [--max-rounds N] [--timeout H]
 /autopilot:demo-video [mode=clip|walkthrough] [lang=en|zh] …
-/autopilot:flow-check [功能 | all] [flow|ux|recheck] [out=<目录>]
+/autopilot:flow-check [功能 | 方案文件 | all] [design|build|release] [flow|ux|ui] [recheck] [out=<目录>]
 ```
 
 之后更新用下面两条命令(`/plugin install` 对已安装的插件不会拉新版本):
@@ -64,7 +64,7 @@ cd autopilot
 /make-review-prompt [requirements|code] [target]
 /autopilot-auto <任务> [--session <id>] [--max-rounds N] [--timeout H]
 /demo-video [mode=clip|walkthrough] [lang=en|zh] …
-/flow-check [功能 | all] [flow|ux|recheck] [out=<目录>]
+/flow-check [功能 | 方案文件 | all] [design|build|release] [flow|ux|ui] [recheck] [out=<目录>]
 ```
 
 如果 `~/.claude/skills/demo-video` 或 `~/.claude/skills/flow-check` 已经是一个真实目录(你自己的副本),脚本不会动它,只会提示;把它移走后重跑即可改用仓库版本。
@@ -170,16 +170,20 @@ bash <插件目录>/skills/demo-video/scripts/setup.sh          # 插件方式:C
 在被检查应用的仓库里运行,应用要能在本地跑起来:
 
 ```
-/flow-check 新建 ticket          # 单个功能,流程 + 体验(默认)
-/flow-check 结账 ux               # 只做新用户走查
-/flow-check all                  # 所有用户旅程,首次上手的排在最前
-/flow-check 新建 ticket recheck  # 改完之后:重走一遍,对照上一份报告
+/flow-check docs/plans/新结账.md   # design:写代码之前审方案
+/flow-check 新建 ticket           # build:单个功能,三个视角都看(默认)
+/flow-check 结账 ux                # build:只做新用户走查
+/flow-check all                   # build:所有用户旅程,首次上手的排在最前
+/flow-check all release           # release:所有核心旅程 + 门槛
+/flow-check 新建 ticket recheck   # 改完之后:对照上一份报告再查一遍
 ```
 
-- **模式:** `flow` 只看结构(步数、页面、决定、哪些可以去掉);`ux` 以新用户身份逐步走查,每一步回答「我想干什么、该点哪里、文字能不能让我确定、我知不知道成功了」;`recheck` 在同样的条件(视口、账号状态、界面语言)下用同样的目标重走,先说明拿哪一份报告当基线(不确定时让你选),再把其中每个问题标为已解决 / 部分解决 / 未解决。不写模式时做 `flow` + `ux`。关键字也可以用中文说。
+- **阶段:** `design`(方案、需求或设计稿;目标是方案文件时自动选它)按方案重建流程,把每个没写清的地方分成「问题」或「待答问题」,填一张状态表(第一次、等待、每种失败、成功、做到一半、极端情况)和一张用词表;结论是「可以开工 / 先改方案 / 还没法审」。`build`(默认)照原来的方式走查,另加第一印象、空降测试、纯键盘和手机宽度两遍、好感度记录、十条启发式逐条判断(成立 / 部分 / 不成立,不打分)。`release` 用全部视角走完所有核心旅程,检查 11 道门槛;结论是「能发 / 修完再发 / 不能发 / 未查完」。每个阶段的「怎么算改好」就是下一阶段的验收标准。
+
+- **视角:** `flow` 只看结构(步数、页面、决定、哪些可以去掉);`ux` 以新用户身份逐步走查,每一步回答「我想干什么、该点哪里、文字能不能让我确定、我知不知道成功了」,再换成两三种人(赶时间的、用手机的、只用键盘的、读第二语言的、在意花钱的)各看一遍;`ui` 看眼睛看到的东西(主次、版面、能不能读清、控件状态、前后一致);`recheck` 在同样的条件(视口、账号状态、界面语言)下用同样的目标重走,先说明拿哪一份报告当基线(不确定时让你选),再把其中每个问题标为已解决 / 部分解决 / 未解决。不写视角时三个都看。关键字也可以用中文说。
 - **像真实用户一样走:** 只按页面上看得到的东西操作,不读代码找入口,不从日志里拿 token;找不到的入口、必须开终端才能继续的一步,都算问题。
 - **可以放心跑:** 只用本地或测试环境和测试数据。会产生真实后果的控件(付款、给真人发邮件、合并到共享仓库、要花钱的任务)不点:有确认页就停在确认页,没有就停在控件前,并在报告里写明停在哪里。浏览器留在后台,不抢你的焦点。
-- **产出:** 一个 `flow-check-<YYYY-MM-DD>-<主题>/` 文件夹,里面是 `report.md` 和 `screenshots/`,不提交到 git,也不覆盖已有报告。放在哪里:先看参数 `out=<目录>`,再看项目 CLAUDE.md / AGENTS.md 规定的报告位置,再看以前 flow-check 报告所在的位置,再看仓库里放同类报告的现有位置;都没有时问你一次。问题编号为 `FC-01…`,每条都有「怎么算改好」,所以报告可以直接当需求用:`/autopilot <报告文件夹>/report.md 只做 P0 和 P1`,改完再 `/flow-check <主题> recheck`。
+- **产出:** 一个 `flow-check-<YYYY-MM-DD>-<主题>/` 文件夹(design、release 阶段在末尾加 `-design` / `-release`),里面是 `report.md` 和 `screenshots/`,不提交到 git,也不覆盖已有报告。放在哪里:先看参数 `out=<目录>`,再看项目 CLAUDE.md / AGENTS.md 规定的报告位置,再看以前 flow-check 报告所在的位置,再看仓库里放同类报告的现有位置;都没有时问你一次。问题编号为 `FC-01…`,每条都有「怎么算改好」,所以报告可以直接当需求用:`/autopilot <报告文件夹>/report.md 只做 P0 和 P1`,改完再 `/flow-check <主题> recheck`。
 - 它只出报告。开始改之前一定先问一次,即使请求里说了「结论一样就按这个改」。
 
 ## 它真的有用吗?
