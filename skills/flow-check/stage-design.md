@@ -48,7 +48,7 @@ Each lens produces findings; none is written up on its own.
   - Each screen has one main action, and it is the most visible thing on it.
   - What the user needs in order to decide (price, limit, what will be sent or deleted) is on the screen where they decide, not behind a hover, a link or a later step.
   - The layout at phone width is stated, not left as "stacks on mobile".
-  - Reuse: if the product already has a screen, list or form for the same job or the same data, the plan uses it and adds only what is new. Name the existing one. A second, simpler copy of something that exists is a finding (and usually breaks the project's own rules, §0).
+- **Reuse** (always, layout or not): if the product already has a screen, list, form or panel for the same job or the same data, the plan uses it and adds only what is new. Name the existing one. A second, simpler copy of something that exists is a finding (and usually breaks the project's own rules, §0).
 
 ## Step 5. The states the plan must cover
 

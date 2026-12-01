@@ -18,8 +18,8 @@ In a whole-project check, steps 2–8 run on the core journeys (§8); skimmed jo
 
 A verdict comes only from steps you performed: typed, clicked, submitted, waited for the result. Before writing the report, check your own walk:
 
-- every step in the flow table has its screenshot, or (screenshots not archived) the on-screen text quoted after the action;
-- each journey reached its end point (§3), or the report says at which step it stopped and why;
+- every step that lands on a new page or state has its screenshot, or (screenshots not archived) the on-screen text quoted after the action;
+- each journey reached its end point (§3), or the report and the summary line say "stopped at step n: <reason>", and no verdict covers the steps not walked;
 - every finding carries its evidence (§7).
 
 If the walk did not get past looking at pages (nothing typed, nothing submitted), the report's first line is `Incomplete: <what stopped the walk>`, and it gives no verdict and no scorecard.
@@ -49,7 +49,7 @@ Record one line per page: pass, or the numbers you could not answer. A page that
 ## Step 4. Three passes
 
 1. **Desktop**: every goal, the walk of §4 with the lenses below.
-2. **Keyboard only**: every goal's journey. Reach and operate every control with Tab, Shift+Tab, Enter, Space, arrows and Escape. Focus is always visible, its order follows the reading order, Escape closes what opened, nothing traps focus, the form can be submitted.
+2. **Keyboard only**: every goal's journey. Reach and operate every control with Tab, Shift+Tab, Enter, Space, arrows and Escape; never press Enter or Space on a control the safety boundary (§4) stops at. Focus is always visible, its order follows the reading order, Escape closes what opened, nothing traps focus, the form can be submitted.
 3. **Phone width (about 390 px)**: the journey being checked (whole project: the first-run journeys; release: every core journey). Nothing scrolls sideways, nothing overlaps or is cut off, every control can be tapped with a thumb, the main action is reachable without hunting. Skip it only for a product used solely on desktop, and say so.
 
 A pass you could not make is written as "not walked: <reason>".
@@ -77,7 +77,7 @@ Judge each screen of the journey by looking at it (and its screenshot), not by r
 - Lines of text are a comfortable length (about 45–75 characters); body text does not span the whole width of a wide screen.
 
 **It can be read**
-- Body text is at least 16 px, small print at least 12 px.
+- Text is easy to read at its size: body text 16 px on reading pages, 14 px at least on dense app screens; anything under 12 px is a finding.
 - Text against its background reaches 4.5:1 (3:1 for large text and for the outlines of controls).
 - Headings step down in size in order; you can tell a heading from a label from body text without reading them.
 - Meaning is never carried by colour alone (a red border also has a message).
@@ -85,7 +85,7 @@ Judge each screen of the journey by looking at it (and its screenshot), not by r
 
 **Controls look like what they do, and show their state**
 - Clickable things look clickable; things that are not, do not.
-- Every control shows hover, keyboard focus, pressed, disabled and busy.
+- Every control shows keyboard focus; the main action and every destructive control also show hover, pressed, disabled and busy.
 - Tap targets are at least 44 px on phone width.
 - Every list and panel has a designed empty state (what this is, what to do first), a loading state shaped like the content, and an error state with a way out.
 - Anything with no way back (delete, send, publish, pay) says exactly what will happen and offers a confirmation or an undo.
@@ -103,16 +103,16 @@ Judge each screen of the journey by looking at it (and its screenshot), not by r
 
 ## Step 7. Goodwill along the journey
 
-A user arrives with some patience; each step spends or earns it. Keep a tally per journey from 70 of 100. The number only orders the moments; the drains and gains are what you report.
+A user arrives with some patience; each step spends or earns it. Note, per journey, the steps where it moves, heaviest first:
 
-- **Drains**: something the user wants is hidden (price, limits, contact) −15; a pop-up, tour or sign-up wall before they have got anything −15; a correct entry refused for its format (spaces in a card number, a dash in a phone number) −10; asked for information the task does not need −10; a careless-looking screen −10; each choice they cannot make without guessing −5.
-- **Gains**: the main task is obvious on arrival +10; a mistake is caught and the fix is offered +10; costs and limits said up front +5; each step saved for them (a sensible default, a remembered choice, a direct link) +5.
+- **Drains**: something the user wants is hidden (price, limits, contact); a pop-up, tour or sign-up wall before they have got anything that the task does not need yet; a correct entry refused for its format (spaces in a card number, a dash in a phone number); asked for information the task does not need; a careless-looking screen; a choice they cannot make without guessing.
+- **Gains**: the main task is obvious on arrival; a mistake is caught and the fix is offered; costs and limits said up front; a step saved for them (a sensible default, a remembered choice, a direct link).
 
-One line per step where it moved, and the end value. The largest drains become findings; the largest gains go under "Keep".
+One line per step where it moved, no score. The heavy drains become findings; the gains go under "Keep".
 
 ## Step 8. Scorecard
 
-Score the feature on the ten usability heuristics (Nielsen), 0–4 each (0 = fails users badly, 2 = works with friction, 4 = nothing to fix), one line of reason per score citing a step or a finding ID:
+Go through the ten usability heuristics (Nielsen) and mark each **holds**, **partly** or **fails**, citing the finding IDs behind a "partly" or "fails", or the step that shows it holds:
 
 1. The system always shows what is going on
 2. It speaks the user's language and matches how they think of the task
@@ -125,7 +125,7 @@ Score the feature on the ten usability heuristics (Nielsen), 0–4 each (0 = fai
 9. Errors say what went wrong and how to recover
 10. Help is there when needed, and short
 
-Total out of 40 (out of the number scored × 4 when one does not apply; say which and why). The score is for comparing this feature with itself at the next recheck. It never replaces a finding, and a low score with no finding behind it is not allowed.
+No numbers and no total: one reviewer's scores drift from run to run and would read as progress that is not there. A "partly" or "fails" with no finding behind it is not allowed; one with a finding never replaces it. A heuristic that does not apply is marked n/a with the reason.
 
 ## Step 9. The report (build)
 

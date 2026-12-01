@@ -65,7 +65,9 @@ This applies to build and release, and to a design check's baseline walk.
 
 **Safety boundary** (it comes before every other instruction in these files)
 - Walk only in a local or test environment. Test data may be created in a shared test environment with a `flowcheck-` name prefix; do not change its settings, touch other people's data, or go near production.
-- Before every click, judge whether the control has real-world effects: a real payment, email or SMS to a real person, a push or merge to a shared repo, a webhook or third-party integration, a paid job (for example a paid model call), deleting data you did not create. If it does, stop on its confirmation screen when there is one, and do not click the control when there is none. Either way, record the step, the control and the text on the page, then go on with whatever else can be walked. Third-party consent screens (OAuth and the like) are stop points too.
+- Before every click, every key press that activates a control (Enter, Space) and every form submit, judge whether the control has real-world effects: a real payment, email or SMS to a real person, a push or merge to a shared repo, a webhook or third-party integration, a paid job (for example a paid model call), deleting data you did not create. If it does, stop on its confirmation screen when there is one, and do not activate the control when there is none. Either way, record the step, the control and the text on the page, then go on with whatever else can be walked. Third-party consent screens (OAuth and the like) are stop points too.
+- Any page outside the local or test address (a "View live" link, a share dialog, a payment provider's dashboard, a social site) is a stop point: record it, do not act on it. This matters most when the browser holds the owner's own sign-ins.
+- Where the project has a test mode or documented stand-ins (a test card, a stub provider, a fake model), use them so that paid steps can be completed; a test-mode payment is not a real payment. A journey stopped at a stop point is recorded as "stopped at <control>", never as a journey that cannot be finished.
 - Delete the test data you created when you finish, the way the UI offers; list in the report whatever could not be deleted.
 
 **Walk it like a real user**
@@ -73,12 +75,12 @@ This applies to build and release, and to a design check's baseline walk.
 - Cover both new and returning users: walk the first-run journey with a brand-new account or empty data, and the other journeys with an account that has data. A brand-new account may come only from a test inbox UI the project provides (for example Mailpit), a fresh account in the seed data, or a reset command the project instructions document. If none exists, write "first-run journey not walked: <reason>" in the report and leave that journey unscored.
 - Start each goal where the user most likely starts (navigation, a list page, search) and go all the way to the end point of §3.
 - For every step record: what you clicked (by its on-screen label), what you typed, how long you waited, where you landed, and what the user had to decide.
-- Screenshot the key steps into the report folder's `screenshots/` (§7), with the step number in the file name, e.g. `g1-04-submit.png`.
+- Screenshot every step that lands on a new page or a new state into the report folder's `screenshots/` (§7), with the step number in the file name, e.g. `g1-04-submit.png`.
 - If the browser walk cannot happen (server down, sign-in fails), tell the user where it is stuck; do not fall back to reading code and guessing the flow.
 - Projects without a UI (CLI, API, library): the terminal is their UI. Walk "a first-time user gets one thing done" the same way: install, configure, first call. Install into a temp directory or a temp HOME and leave project source files alone; only "must edit source files or read the code to use it" counts as a finding.
 
 **Your instruments (not the user's)**
-- You may measure the page you are on: an element's size, font size, contrast, line length, the console, failed requests, an automated accessibility scan, load timings. A measurement backs up something a user would feel (text too small to read, a button too small to tap, a page that jumps); it is never the finding on its own, and it never shows you an entry point or a next step.
+- You may measure the page you are on: an element's size, font size, contrast, line length, the console, failed requests, an automated accessibility scan, load timings. A measurement backs up something a user would feel (text too small to read, a button too small to tap, a page that jumps); it is never the finding on its own (a failed release gate aside), and it never shows you an entry point or a next step.
 - Read measurements from the page in the browser, not from the source files.
 
 **How to count** (count the same way every time in a project, so before and after compare)
@@ -126,7 +128,7 @@ Then check it as two or three of these people, chosen for this product, plus any
 |---|---|
 | In a hurry | has done this before; reads nothing, wants the fewest steps |
 | On a phone | one hand, small screen, weak connection, interrupted half-way |
-| Keyboard or screen reader | no mouse; depends on labels, focus order and visible focus |
+| Keyboard or screen reader | no mouse; depends on labels, focus order and visible focus. Without a real screen reader, check names, roles and states in the accessibility tree and write "no screen reader run" |
 | Second-language reader | reads the UI in a language that is not their first; idioms and long sentences lose them |
 | Careful with money | before paying or spending credits, wants the cost and what happens if it fails |
 
@@ -237,7 +239,7 @@ For a single feature, its core journeys are the goals of §3.
 
 **Recheck** (`recheck`): use it after fixes, to confirm the problems are really gone and the flow is now as short as it can be.
 
-1. Find the earlier report the §0 way, pick it by §1's rule, and name it. Ask the user only when two reports tie (same topic, stage and date) or the one picked does not look like the intended baseline. If you found none at all, ask for its path once; run a normal check only if the user says there is none.
+1. Find the earlier report the §0 way, pick it by §1's rule, and name it. Ask the user only when two reports tie (same topic and date, whatever their stages) or the one picked does not look like the intended baseline. If you found none at all, ask for its path once; run a normal check only if the user says there is none.
 2. Check again with the same goals, the same starting points, the same counting rules and the same conditions (§4). Do not take shortcuts because you know what was changed. A release recheck re-walks every journey the fixes touched and re-measures every gate on them; a gate on journeys the fixes did not touch keeps the earlier result, cited by folder, and counts as covered.
 3. Mark every earlier finding: **resolved** (checked against its "Done when") / **partly resolved** (say what is missing) / **not resolved** / **no longer applies** (say why).
 4. New findings continue the numbering and say whether this round of changes caused them.
